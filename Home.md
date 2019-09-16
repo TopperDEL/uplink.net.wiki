@@ -1,0 +1,48 @@
+# Introduction
+This wiki should help you get started with Storj/Tardigrade and the Uplink.NET-library.
+
+# First steps
+Create a new .Net-project (.Net, UWP and Xamarin.Android will work currently) and add the "uplink.NET"-Nuget to the project. Be sure to build the project for 64bit, as the uplink.NET-library currently is not available for 32bit.
+
+To use the library you need an account on a Storj/Tardigrade-satellite or a local storj-sim-environment. See [tardigrade.io](https://tardigrade.io) for further info.
+If you have access to a satellite, create a new project and API key.
+
+Then you'll need to init uplink.NET like this (the process will be streamlined in further releases):
+
+```cs
+var uplinkConfig = new NET.Models.UplinkConfig();
+var Uplink = new NET.Models.Uplink(uplinkConfig);
+var APIKey = new NET.Models.APIKey("YOUR_API_KEY_HERE");
+var Project = new NET.Models.Project(Uplink, APIKey, "YOUR_SATELLITE_URL_WITH:PORT_HERE");
+```
+
+Then you'll be able to use the BucketService and the ObjectService like this:
+```cs
+var bucketService = new BucketService();
+BucketListOptions listOptions = new BucketListOptions();
+var buckets = await bucketService.ListBucketsAsync(Project, listOptions);
+```
+
+Listing, uploading and downloading of objects (i.e. binary data) works through the ObjectService. The following code would open a bucket "testbucket" and list all objects within the bucket:
+```cs
+var bucketService = new BucketService();
+var bucket = await bucketService.OpenBucketAsync(Project, "testbucket", EncryptionAccess.FromPassphrase(Project, "YOUR_PESONAL_ENCRYPTION_KEY"));
+
+var objectService = new ObjectService();
+var listOptions = new ListOptions();
+listOptions.Direction = ListDirection.STORJ_AFTER;
+var objects = await objectService.ListObjectsAsync(bucket, listOptions);
+foreach (var obj in objects.Items)
+{
+     //work with the objects
+}
+```
+
+To download the object "test.jpg" from "testbucket" using the open bucket do the following:
+```cs
+var downloadOperation = objectService.DownloadObjectAsync(bucket,"test.jpg",false);
+downloadOperation.DownloadOperationProgressChanged += //add event handler
+await downloadOperation.StartDownloadAsync();
+```
+
+The same would be for an upload.
