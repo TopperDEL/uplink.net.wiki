@@ -7,28 +7,32 @@ Create a new .Net-project (.Net, UWP and Xamarin.Android will work currently) an
 To use the library you need an account on a Storj/Tardigrade-satellite or a local storj-sim-environment. See [tardigrade.io](https://tardigrade.io) for further info.
 If you have access to a satellite, create a new project and API key.
 
-Then you'll need to init uplink.NET like this (the process will be streamlined in further releases):
+Then you'll need to init uplink.NET like this. First, init a StorjEnvironment using your API-Key, your satellite-address, your encryption secret and a temp-path to use:
 
 ```cs
-var uplinkConfig = new NET.Models.UplinkConfig();
-var Uplink = new NET.Models.Uplink(uplinkConfig);
-var APIKey = new NET.Models.APIKey("YOUR_API_KEY_HERE");
-var Project = new NET.Models.Project(Uplink, APIKey, "YOUR_SATELLITE_URL_WITH:PORT_HERE");
+StorjEnvironment.SetTempDirectory(System.IO.Path.GetTempPath());
+_environment = new StorjEnvironment();
+_environment.InitializeAsync("YOUR_API_KEY_HERE", "YOUR_SATELLITE_URL_WITH:PORT_HERE", "YOUR_PESONAL_ENCRYPTION_KEY");
+```
+
+If you're on Android, set the temp-directory like this:
+```cs
+StorjEnvironment.SetTempDirectory(CacheDir.AbsolutePath);
 ```
 
 Then you'll be able to use the BucketService and the ObjectService like this:
 ```cs
-var bucketService = new BucketService();
+var bucketService = new BucketService(_environment);
 BucketListOptions listOptions = new BucketListOptions();
-var buckets = await bucketService.ListBucketsAsync(Project, listOptions);
+var buckets = await bucketService.ListBucketsAsync(listOptions);
 ```
 
 Listing, uploading and downloading of objects (i.e. binary data) works through the ObjectService. The following code would open a bucket "testbucket" and list all objects within the bucket:
 ```cs
-var bucketService = new BucketService();
-var bucket = await bucketService.OpenBucketAsync(Project, "testbucket", EncryptionAccess.FromPassphrase(Project, "YOUR_PESONAL_ENCRYPTION_KEY"));
+var bucketService = new BucketService(_environment);
+var bucket = await bucketService.OpenBucketAsync("testbucket");
 
-var objectService = new ObjectService();
+var objectService = new ObjectService(_environment);
 var listOptions = new ListOptions();
 listOptions.Direction = ListDirection.STORJ_AFTER;
 var objects = await objectService.ListObjectsAsync(bucket, listOptions);
