@@ -25,6 +25,10 @@ var bucketService = new BucketService(_scope);
 BucketListOptions listOptions = new BucketListOptions();
 var buckets = await bucketService.ListBucketsAsync(listOptions);
 ```
+To add a new bucket, use the CreateBucket-Method. You may alter the BucketConfig but the default values are good to go:
+```cs
+var bucketInfo = await bucketService.CreateBucketAsync("mybucket", new BucketConfig());
+```
 
 Listing, uploading and downloading of objects (i.e. binary data) works through the ObjectService. The following code would open a bucket "testbucket" and list all objects within the bucket:
 ```cs
