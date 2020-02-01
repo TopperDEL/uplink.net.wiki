@@ -35,7 +35,7 @@ Listing, uploading and downloading of objects (i.e. binary data) works through t
 var bucketService = new BucketService(_scope);
 var bucket = await bucketService.OpenBucketAsync("testbucket");
 
-var objectService = new ObjectService(_scope);
+var objectService = new ObjectService();
 var listOptions = new ListOptions();
 listOptions.Direction = ListDirection.STORJ_AFTER;
 var objects = await objectService.ListObjectsAsync(bucket, listOptions);
