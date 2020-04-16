@@ -10,35 +10,33 @@ If you have access to a satellite, create a new project and API key.
 Then you'll need to init uplink.NET like this. First, init a Scope using your API-Key, your satellite-address, your encryption secret and a temp-path to use:
 
 ```cs
-Scope.SetTempDirectory(System.IO.Path.GetTempPath());
-_scope = new Scope("YOUR_API_KEY_HERE", "YOUR_SATELLITE_URL_WITH:PORT_HERE", "YOUR_PESONAL_ENCRYPTION_KEY");
+Access.SetTempDirectory(System.IO.Path.GetTempPath());
+_access = new Access("YOUR_SATELLITE_URL_WITH:PORT_HERE", "YOUR_API_KEY_HERE", "YOUR_PESONAL_ENCRYPTION_KEY");
 ```
 
 If you're on Android, set the temp-directory like this:
 ```cs
-Scope.SetTempDirectory(CacheDir.AbsolutePath);
+Access.SetTempDirectory(CacheDir.AbsolutePath);
 ```
 
 Then you'll be able to use the BucketService and the ObjectService like this:
 ```cs
-var bucketService = new BucketService(_scope);
-BucketListOptions listOptions = new BucketListOptions();
+var bucketService = new BucketService(_access);
+ListBucketsOptions listOptions = new ListBucketsOptions();
 var buckets = await bucketService.ListBucketsAsync(listOptions);
 ```
-To add a new bucket, use the CreateBucket-Method. You may alter the BucketConfig but the default values are good to go:
+To add a new bucket, use the CreateBucket-Method:
 ```cs
-var bucketInfo = await bucketService.CreateBucketAsync("mybucket", new BucketConfig());
+var bucketInfo = await bucketService.CreateBucketAsync("mybucket");
 ```
 
 Listing, uploading and downloading of objects (i.e. binary data) works through the ObjectService. The following code would open a bucket "testbucket" and list all objects within the bucket:
 ```cs
-var bucketService = new BucketService(_scope);
-var bucket = await bucketService.OpenBucketAsync("testbucket");
+var bucketService = new BucketService(_access);
+var bucket = await bucketService.GetBucketAsync("testbucket");
 
-var objectService = new ObjectService();
-var listOptions = new ListOptions();
-listOptions.Direction = ListDirection.STORJ_AFTER;
-var objects = await objectService.ListObjectsAsync(bucket, listOptions);
+var objectService = new ObjectService(_access);
+var objects = await objectService.ListObjectsAsync(bucket, new ListObjectsOptions());
 foreach (var obj in objects.Items)
 {
      //work with the objects
@@ -47,7 +45,7 @@ foreach (var obj in objects.Items)
 
 To download the object "test.jpg" from "testbucket" using the open bucket do the following:
 ```cs
-var downloadOperation = objectService.DownloadObjectAsync(bucket,"test.jpg",false);
+var downloadOperation = objectService.DownloadObjectAsync(bucket, "test.jpg", new DownloadOptions(), false);
 downloadOperation.DownloadOperationProgressChanged += //add event handler
 await downloadOperation.StartDownloadAsync();
 ```
