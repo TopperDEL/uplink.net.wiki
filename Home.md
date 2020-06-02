@@ -2,7 +2,7 @@
 This wiki should help you get started with Storj/Tardigrade and the uplink.NET-library.
 
 # First steps
-Create a new .Net-project (.Net, UWP and Xamarin.Android will work currently) and add the "uplink.NET"-Nuget to the project.
+Create a new project (supported are NetFramework, NetCore, UWP, Linux, Xamarin.MacOS, Xamarin.Android, Xamarin.iOS and the Uno-Platform) and add the "uplink.NET"-Nuget to the project.
 
 To use the library you need an account on a Storj/Tardigrade-satellite or a local storj-sim-environment. See [tardigrade.io](https://tardigrade.io) for further info.
 If you have access to a satellite, create a new project and API key.
@@ -14,9 +14,9 @@ Access.SetTempDirectory(System.IO.Path.GetTempPath());
 _access = new Access("YOUR_SATELLITE_URL_WITH:PORT_HERE", "YOUR_API_KEY_HERE", "YOUR_PESONAL_ENCRYPTION_KEY");
 ```
 
-If you're on Android, set the temp-directory like this:
+You might also get an access by providing an access grant:
 ```cs
-Access.SetTempDirectory(CacheDir.AbsolutePath);
+_access = new Access("YOUR_SERIALISED_ACCESS_GRANT");
 ```
 
 Then you'll be able to use the BucketService and the ObjectService like this:
