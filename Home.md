@@ -10,7 +10,7 @@ It is already heavily used in the backup-application [Duplicati](https://www.dup
 Want to know how to benefit from uplink.NET on your own? Let's digg into!
 
 # Preparation
-In a hurry? Let's get the basics set up quickly:
+Let's setup the basics:
 
 1. Install the [uplink.NET-Nuget](https://www.nuget.org/packages/uplink.NET/) into your project. It contains the C#-objects to interact with the library.
 2. Install the platform-specific nugets - those add the specific binaries to your application:
@@ -28,7 +28,7 @@ In a hurry? Let's get the basics set up quickly:
 Now you are ready to use uplink.NET!
 
 # Quickstart
-If you know about Storj DCS and only need some code to quickstart, takes this:
+If you know about Storj DCS and only need some code to quickstart, take this:
 
 ```cs
 //Get an access-object from your access-grant
