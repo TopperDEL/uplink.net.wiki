@@ -9,7 +9,7 @@ It is already heavily used in the backup-application [Duplicati](https://www.dup
 
 Want to know how to benefit from uplink.NET on your own? Let's digg into!
 
-# Hello Storj-World
+# Preparation
 In a hurry? Let's get the basics set up quickly:
 
 1. Install the [uplink.NET-Nuget](https://www.nuget.org/packages/uplink.NET/) into your project. It contains the C#-objects to interact with the library.
@@ -26,6 +26,53 @@ In a hurry? Let's get the basics set up quickly:
    * on all platforms (optionally): setup a temp-directory to use, e.g.: ` uplink.NET.Models.Access.SetTempDirectory(System.IO.Path.GetTempPath());`
 
 Now you are ready to use uplink.NET!
+
+# Quickstart
+If you know about Storj DCS and only need some code to quickstart, takes this:
+
+```cs
+//Get an access-object from your access-grant
+var access = new Access("YOUR_ACCESS_GRANT");
+
+//Get a bucket-service instance
+var bucketService = new BucketService(access);
+
+//Create a new bucket called "mybucket"
+await bucketService.CreateBucketAsync("mybucket");
+
+//List all available buckets
+ListBucketsOptions listOptions = new ListBucketsOptions();
+var buckets = await bucketService.ListBucketsAsync(listOptions);
+foreach (var bucket in buckets.Items)
+{
+     //work with the bucket
+}
+
+//Get the bucket "mybucket"
+var bucket = await bucketService.GetBucketAsync("mybucket");
+
+//Upload a simple text-file
+byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");;
+var uploadOperation = await _objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
+await uploadOperation.StartUploadAsync();
+
+//List all available objects
+var objectService = new ObjectService(access);
+var objects = await objectService.ListObjectsAsync(bucket, new ListObjectsOptions());
+foreach (var obj in objects.Items)
+{
+     //work with the object
+}
+
+//Download one object
+var downloadOperation = objectService.DownloadObjectAsync(bucket, "awesome.txt", new DownloadOptions(), false);
+downloadOperation.DownloadOperationProgressChanged += //optional: add event handler
+await downloadOperation.StartDownloadAsync();
+var downloadedContent = Encoding.UTF8.GetString(downloadOperation.DownloadedBytes); //=> "Storj is awesome!"
+```
+
+# Documentation
+_doc is currently work in progress_
 
 To use the library you need an account on a Storj DCS-satellite. See [docs.storj.io](https://docs.storj.io) for further info.
 If you have access to a satellite, [create a new access grant](https://docs.storj.io/dcs/getting-started/satellite-developer-account/access-grants).
