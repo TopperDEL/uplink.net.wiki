@@ -73,44 +73,14 @@ var downloadedContent = Encoding.UTF8.GetString(downloadOperation.DownloadedByte
 
 # Documentation
 _doc is currently work in progress_
-
-To use the library you need an account on a Storj DCS-satellite. See [docs.storj.io](https://docs.storj.io) for further info.
-If you have access to a satellite, [create a new access grant](https://docs.storj.io/dcs/getting-started/satellite-developer-account/access-grants).
-
-First, create an access-object using your access grant:
-```cs
-var access = new Access("YOUR_ACCESS_GRANT");
-```
-
-Then you'll be able to use the BucketService and the ObjectService like this:
-```cs
-var bucketService = new BucketService(access);
-ListBucketsOptions listOptions = new ListBucketsOptions();
-var buckets = await bucketService.ListBucketsAsync(listOptions);
-```
-To add a new bucket, use the CreateBucket-Method:
-```cs
-var bucketInfo = await bucketService.CreateBucketAsync("mybucket");
-```
-
-Listing, uploading and downloading of objects (i.e. binary data) works through the ObjectService. The following code would open a bucket "testbucket" and list all objects within the bucket:
-```cs
-var bucketService = new BucketService(access);
-var bucket = await bucketService.GetBucketAsync("testbucket");
-
-var objectService = new ObjectService(access);
-var objects = await objectService.ListObjectsAsync(bucket, new ListObjectsOptions());
-foreach (var obj in objects.Items)
-{
-     //work with the objects
-}
-```
-
-To download the object "test.jpg" from "testbucket" using the open bucket do the following:
-```cs
-var downloadOperation = objectService.DownloadObjectAsync(bucket, "test.jpg", new DownloadOptions(), false);
-downloadOperation.DownloadOperationProgressChanged += //add event handler
-await downloadOperation.StartDownloadAsync();
-```
-
-The same would be for an upload.
+## Basic terminology
+## Getting access
+## Creating buckets
+## Listing buckets
+## Deleting buckets
+## Uploading objects
+## Uploading objects in the background
+## Listing objects
+## Downloading objects
+## Deleting objects
+## Moving/renaming objects
