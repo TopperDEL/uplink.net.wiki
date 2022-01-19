@@ -1,5 +1,3 @@
-_This documentation is currently work in progress_
-
 # Basic terminology
 This section describes some words in the context of the library and Storj DCS, so we all know what we are talking about.
 ## Access
