@@ -36,6 +36,8 @@ Be careful: using this to create an access takes a bit more time as the system h
 
 In both cases you can provide an optional "Config"-object. A config option contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
 
+If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing login and logout.
+
 # BucketService, ObjectService and MultipartUploadService
 To make use of your access you need instances of a BucketService and an ObjectService. Both can be found in the uplink.NET.Services-namespace. Simply create an instance by providing your previously generated access-object:
 ```cs
@@ -138,8 +140,40 @@ var uploadResult = await multipartUploadService.CommitUploadAsync(bucketname, ob
 ```
 
 ## Upload queue
+If you want to "fire and forget" uploads you may take advantage of the "UploadQueueService". With that service you can upload files in a robust way and be asured that they will be uploaded even if the app (like on mobile devices) has bad connectivity or gets opened and closed on the users behalf.
+
+Simply initialise the UploadQueueService as a singleton and use the same instance of it throughout the whole application.
+
+Then simply call "AddObjectToQeueAsync()":
+```cs
+var uploadQueueService = new UploadQueueService();
+await uploadQueueService.AddObjectToUploadQueueAsync("mybucket", "myqueuefile.txt", access.Serialize(), bytesToUpload, "File description");
+```
+You need to provide the bucket-name, the object-key, the serialized access, the bytes to upload (either as stream or as byte[]) and an identifier.
+Your object then gets uploaded into an SQLite-Database in the application-data folder of your application. As your access-object might not be available anymore when the upload really gets performed, you have to provide your access as a serialized access grant. The identifier is solely for you own purpose to identify the object you've uploaded in case of an error or if you list the queued uploads.
+
+After adding an object to the queue, the queue immediately starts processing and tries to upload all undone tasks. In order to always start the upload whenever your app is running, you may simply call "ProcessQueueInBackground()":
+```cs
+await uploadQueueService.ProcessQueueInBackground();
+```
+If - for whatever reason - you do not want to process the queue for the moment, you can stop it by calling "StopQueueInBackground()":
+```cs
+await uploadQueueService.StopQueueInBackground();
+```
+
+You can call "ProcessQueueInBackground()" multiple times - it only starts a new background thread if there is currently no one processing the uploads in background.
+
+If you want to cancel a single queued upload simply call "CancelUploadAsync()" providing the key of the object. If an upload failed you can retry it by calling "RetryAsync()". You can get a list of undone Uploads by calling "GetAwaitingUploadsAsync()" and get info about the number of open uploads by calling "GetOpenUploadCountAsync()".
+
+If you want to monitor what happens in the background, you can do so my adding an event handler to UploadQueueChangedEvent.
+
+If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing uploads in the background.
+
+Bear in mind that your serialized access grant is saved on disk in the SQLite-Database file. If you need to keep this absolutely secure consider to not use the upload queue.
 # Setting Metadata on objects
 # Listing objects
 # Downloading objects
 # Deleting objects
 # Moving/renaming objects
+# Sharing access
+# Sample applications / Where-used
