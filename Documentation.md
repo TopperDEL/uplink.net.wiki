@@ -1,5 +1,19 @@
-_doc is currently work in progress_
+_This documentation is currently work in progress_
+
 # Basic terminology
+This section describes some words in the context of the library and Storj DCS, so we all know what we are talking about.
+## Access
+An access defines, where and what can be seen and done in the Storj-network. An access can either be provided as a combination of satellite-address, API-key and secret or by providing a serialised access grant containing that info. An access grant also includes which paths (prefixes) and which permissions (read, write, list, delete) apply.
+## Bucket
+A bucket is the "root", kind of like a hard-drive. You can have multiple buckets in a project where each bucket is completely separate from the others. All object-based operations except "MoveObject" operate only in one specific bucket.
+A bucket needs to have a name that is S3-compliant. The following rules apply:
+* Bucket names must be between 3 and 63 characters long.
+* Bucket names can consist only of lowercase letters, numbers, dots (.), and hyphens (-).
+* Bucket names must begin and end with a letter or number.
+## Object
+An object is any kind of binary data with arbitrary sizes, that you can upload and download using a unique key. As the Storj DCS-network uses segmend-sizes of 64MB, it is best to have objects with that size (or multiples of it). But you can always upload any amount of data. Be aware, though, that there is an object-based accounting in place - so reducing the overall amount of objects in your application-design is recommended.
+## Key
+An object is uniquely defined by a key. A key can be seen as a filepath with a folder-like structure, e.g. "World/Europe/France/Paris". Every object needs a key. You can query a bucket to list all keys with a specific prefix - e.g. "World/Europe/France" would list all cities in France.
 # Getting access
 # Creating buckets
 # Listing buckets
