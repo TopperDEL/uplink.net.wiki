@@ -75,7 +75,46 @@ That only works for empty buckets! Either remove all existing objects before rem
 var buckets = await bucketService.DeleteBucketWithObjectsAsync("mybucket");
 ```
 # Uploading objects
-# Uploading objects in the background
+Uploading an object can be done in multiple ways. You can upload the data from a byte[] and from a stream. The upload can happen in the "foreground" and in "background". You can even upload object data in chunks using multipart upload.
+## Uploading a byte[] in foreground
+Simply call "UploadObjectAsync()" on the ObjectService. It will return an UploadOperation-object giving you information about the status. Be careful with the "immediateStart"-parameter - you need to set it to false to be able to wait for upload-completion easily:
+```cs
+byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");
+var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
+await uploadOperation.StartUploadAsync(); //Wait until the upload finished
+```
+
+The byte[] provided is internally wrapped with a MemoryStream, so pay attention to large byte[] and consider providing the data as stream (e.g. if you read a file, provide the stream to the file instead of reading the file into a byte[]).
+## Uploading a stream in foreground
+This works exactly like uploading a byte[] - simply provide the stream to "UploadObjectAsync()":
+```cs
+var stream = ...; //Get your stream
+var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), stream, false);
+await uploadOperation.StartUploadAsync(); //Wait until the upload finished
+```
+Be careful not to dispose the stream before the upload finished!
+## Uploading objects in the background
+The simplest way would be to set "immediateStart" on "UploadObjectAsync()" to "true":
+```cs
+var stream = ...; //Get your stream
+var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), stream, true);
+```
+Now the upload started immediately and might or might not have been finished already. You can use the returned "UploadOperation" to gather information about the upload:
+* BytesSent: provides the bytes already uploaded
+* TotalBytes: provides the amount of bytes in total to be uploaded
+* Completed: is true, if the upload completed
+* Failed: is true, if the upload failed
+* Cancelled: is true, if the upload got cancelled by "Cancel()"
+* Running: is true, if the upload has not been completed, failed or cancelled and is therefore still ongoing
+* ErrorMessage: contains information about the error happened if "Failed" is true
+* PercentageCompleted: Give a percentage-value based on SentBytes and TotalBytes
+* UploadOperationProgressChanged: the event gets fired whenever a state-change happened during upload
+* UploadOperationEnded: the event gets fired when the UploadOperation Completed, Failed or got cancelled
+
+If you want to upload larger files in a secured way completely in the background with automatic resumes then take a look at "Multipart uploading".
+
+## Uploading objects in chunks
+## Multipart uploading
 # Listing objects
 # Downloading objects
 # Deleting objects
