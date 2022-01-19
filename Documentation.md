@@ -260,6 +260,45 @@ You can move/rename an object within one bucket or from one bucket to the other.
 await _objectService.MoveObjectAsync(oldBucket, "oldfile.txt", newBucket, "newfile.txt");
 ```
 # Sharing access
+To share an access without changing it, you can always simply serialize it:
+```cs
+string serializedAccess = access.Serialize();
+```
+
+However, if you want to share an object or prefix without providing the same full access you have, you can call the ``Share()`` method to restrict the access for the shared access:
+```cs
+var permission = new Permission();
+permission.AllowDownload = true;
+var prefixes = new List<SharePrefix>();
+prefixes.Add(new SharePrefix{ Bucket = "mybucket", Prefix = "World/Europe/France/" });
+var restrictedAccess = access.Share(permission, prefixes);
+string serializedAccess = restrictedAccess.Serialize();
+```
+The available permissions are:
+* AllowDownload
+* AllowUpload
+* AllowList
+* AllowDelete
+* NotBefore
+* NotAfter
+
+``NotBefore`` and ``NotAfter`` restrict the access to a certain time-frame - if left untouched the access is valid immediately and "forever".
+
+# Share URL for an object
+If you want to share a URL to an object, you can call ``CreateShareURL`` on an ``Access``:
+```cs
+string url = access.CreateShareURL("mybucket", "myimage.png", true, true);
+```
+
+This will register your access on the satellite and provide you with an URL to the object. It has two special parameters:
+* raw: It shows no landing page, but brings you directly to the object. Depending on the mimetype it gets handled by the browser accordingly.
+* isPublic: Defines whether the objects can be read using only the AccessKeyId.
+
+_This functionality is still work-in-progress and might change slightly in the future._
 # Sample applications / Where-used
+The following not-complete list might help you developing applications using uplink.NET. If you want to see your application listed, too, please get in contact.
+* [Duplicati](https://www.duplicati.com/): a widely-used backup utility for Windows, Linux and MacOs. You can create backup tasks with quite complex filters that automatically run however you like. The code is open-source and the uplink.NET-integration can be found [here](https://github.com/duplicati/duplicati/blob/184dfeae7860cd34019baf3d3ca635bf6b79dfbe/Duplicati/Library/Backend/Storj/StorjBackend.cs). A documentation on how to use Duplicati together with Storj DCS can be found [here](https://docs.storj.io/dcs/how-tos/backup-with-duplicati)
+* Storj Photo Gallery: An open-source [uno-platform](https://platform.uno/) based application, that will be available on Android an iOs. Users of the application are able to create albums and upload pictures to them. The album then gets rendered as a nice web-gallery and fully served directly from the Storj DCS network. The app is still work in progress [but the beta-version can already be found in the Google Play Store](https://play.google.com/store/apps/details?id=io.storj.photogalleryuploader&hl=de&gl=US). It makes heavy use of the [uplink.NET.UnoHelper-library](https://github.com/TopperDEL/uplink.NET.UnoHelpers).
+* The uplink.NET-repository contains a sample application. But that one is slightly outdated. [You may still find it useful](https://github.com/TopperDEL/uplink.net/tree/master/uplink.NET/uplink.NET.Sample).
 # Still missing info
 If the documentation is wrong or you still did not find what you need, please let me know! Either [start a discussion](https://github.com/TopperDEL/uplink.net/discussions) or [create an issue](https://github.com/TopperDEL/uplink.net/issues/new/choose).
