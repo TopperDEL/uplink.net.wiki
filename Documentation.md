@@ -233,7 +233,7 @@ var myObject = await objectService.GetObjectAsync(bucket, "myfile.txt");
 
 This will give you all the custom and system metadata, if the object exists and can be accessed.
 # Downloading objects (normal)
-To download and object you start by creating a ``DownloadOperation``:
+To download an object you start by creating a ``DownloadOperation``:
 ```cs
 var downloadOperation = await _objectService.DownloadObjectAsync(bucket, "myfile.txt", new DownloadOptions(), false);
 downloadOperation.DownloadOperationProgressChanged += ..;
@@ -247,8 +247,17 @@ var myObject = await objectService.GetObjectAsync(bucket, "myfile.txt");
 var stream = new DownloadStream(bucket, (int)myObject.SystemMetadata.ContentLength, "myfile.txt");
 ```
 Now you can use the stream like you would use any other stream. You can even seed any bytes at any location within the stream. Already downloaded byte-ranges get buffered within the stream and therefore don't get downloaded again.
+
 Dispose the stream after use to free up unmanaged resources!
 # Deleting objects
+Deleting an object is as simple as calling ``DeleteObjectAsync()``:
+```cs
+var myObject = await objectService.DeleteObjectAsync(bucket, "myfile.txt");
+```
 # Moving/renaming objects
+You can move/rename an object within one bucket or from one bucket to the other. Simply call ``MoveObjectAsync()``:
+```cs
+await _objectService.MoveObjectAsync(oldBucket, "oldfile.txt", newBucket, "newfile.txt");
+```
 # Sharing access
 # Sample applications / Where-used
