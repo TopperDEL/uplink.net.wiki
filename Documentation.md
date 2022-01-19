@@ -225,7 +225,29 @@ listObjectsOptions.System = true; //Load system metadata
 listObjectsOptions.Custom = true; //Load custom metadata
 var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
 ```
-# Downloading objects
+# Get objects
+If you only want to get info about an object you may call ``GetObjectAsync()`` on the ``ObjectService``:
+```cs
+var myObject = await objectService.GetObjectAsync(bucket, "myfile.txt");
+```
+
+This will give you all the custom and system metadata, if the object exists and can be accessed.
+# Downloading objects (normal)
+To download and object you start by creating a ``DownloadOperation``:
+```cs
+var downloadOperation = await _objectService.DownloadObjectAsync(bucket, "myfile.txt", new DownloadOptions(), false);
+downloadOperation.DownloadOperationProgressChanged += ..;
+await downloadOperation.StartDownloadAsync();
+```
+This will block execution until the object is downloaded or the operation failed. You can get info about the ``DownloadOperation`` via its ``DownloadOperationProgressChanged`` event or by the ``DownloadOperation`` object returned from ``StartDownloadAsync()``. The info you can retrieve is similar to the ones found on the ``UploadOperation`` (see [here](https://github.com/TopperDEL/uplink.net/wiki/Documentation#uploading-objects-in-the-background)).
+# Download objects (as Stream)
+If you want to process an object as a stream you may take advantage of a ``DownloadStream`` object:
+```cs
+var myObject = await objectService.GetObjectAsync(bucket, "myfile.txt");
+var stream = new DownloadStream(bucket, (int)myObject.SystemMetadata.ContentLength, "myfile.txt");
+```
+Now you can use the stream like you would use any other stream. You can even seed any bytes at any location within the stream. Already downloaded byte-ranges get buffered within the stream and therefore don't get downloaded again.
+Dispose the stream after use to free up unmanaged resources!
 # Deleting objects
 # Moving/renaming objects
 # Sharing access
