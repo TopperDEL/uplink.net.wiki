@@ -53,7 +53,7 @@ var bucket = await bucketService.GetBucketAsync("mybucket");
 
 //Upload a simple text-file
 var objectService = new ObjectService(access);
-byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");;
+byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");
 var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
 await uploadOperation.StartUploadAsync();
 
