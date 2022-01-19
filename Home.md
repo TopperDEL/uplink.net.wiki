@@ -52,12 +52,12 @@ foreach (var bucket in buckets.Items)
 var bucket = await bucketService.GetBucketAsync("mybucket");
 
 //Upload a simple text-file
+var objectService = new ObjectService(access);
 byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");;
-var uploadOperation = await _objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
+var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
 await uploadOperation.StartUploadAsync();
 
 //List all available objects
-var objectService = new ObjectService(access);
 var objects = await objectService.ListObjectsAsync(bucket, new ListObjectsOptions());
 foreach (var obj in objects.Items)
 {
