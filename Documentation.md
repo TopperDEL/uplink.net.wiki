@@ -186,7 +186,45 @@ Then provide it when you start an upload:
 ```cs
 var uploadOperation = await objectService.UploadObjectAsync(bucket, "myfile1.txt", new UploadOptions(), bytesToUpload, customMetadata, false);
 ```
+
+The keys and values for custom metadata are expected to be valid UTF-8.
 # Listing objects
+Listing objects is as simple as this:
+```cs
+var objectList = await objectService.ListObjectsAsync(bucket, new ListObjectsOptions());
+```
+
+But in most cases you want to restrict the listing to a specific prefix like this:
+```cs
+var listObjectsOptions = new ListObjectsOptions();
+listObjectsOptions.Prefix = "World/Europe/France";
+var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
+```
+This would list all objects that share the same prefix but don't get deeper. In the following list only the entries with (*) would be selected:
+* World/Europe/France/Paris (*)
+* World/Europe/France/Paris/DistrictA
+* World/Europe/Germany
+
+If you want to select all sub-elements, too, then set "Recursive" to "true":
+```cs
+var listObjectsOptions = new ListObjectsOptions();
+listObjectsOptions.Prefix = "World/Europe/France";
+listObjectsOptions.Recursive = true;
+var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
+```
+This would list the following objects (marked with a (*)):
+* World/Europe/France/Paris (*)
+* World/Europe/France/Paris/DistrictA (*)
+* World/Europe/Germany
+
+The resulting ``objectList`` only provides system and/or custom metadata, if you've set the corresponding options-flag:
+```cs
+var listObjectsOptions = new ListObjectsOptions();
+listObjectsOptions.Prefix = "World/Europe/France";
+listObjectsOptions.System = true; //Load system metadata
+listObjectsOptions.Custom = true; //Load custom metadata
+var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
+```
 # Downloading objects
 # Deleting objects
 # Moving/renaming objects
