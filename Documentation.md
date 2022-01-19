@@ -36,12 +36,18 @@ Be careful: using this to create an access takes a bit more time as the system h
 
 In both cases you can provide an optional "Config"-object. A config option contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
 
-# BucketService and ObjectService
+# BucketService, ObjectService and MultipartUploadService
 To make use of your access you need instances of a BucketService and an ObjectService. Both can be found in the uplink.NET.Services-namespace. Simply create an instance by providing your previously generated access-object:
 ```cs
 var bucketService = new BucketService(access);
 var objectService = new ObjectService(access);
 ```
+
+To upload larger files in the background you can use the MultipartUploadService:
+```cs
+var multipartUploadService = new MultipartUploadService(access);
+```
+For details see [multipart-uploading](https://github.com/TopperDEL/uplink.net/wiki/Documentation#multipart-uploading) and [upload-queue](https://github.com/TopperDEL/uplink.net/wiki/Documentation#upload-queue) for a more convenient way.
 # Creating buckets
 You can create a bucket simply by calling CreateBucket() on the BucketService:
 ```cs
@@ -112,9 +118,17 @@ Now the upload started immediately and might or might not have been finished alr
 * UploadOperationEnded: the event gets fired when the UploadOperation Completed, Failed or got cancelled
 
 If you want to upload larger files in a secured way completely in the background with automatic resumes then take a look at "Multipart uploading".
-
 ## Uploading objects in chunks
+If the data you want to upload arrive step-by-step, you can upload them whenever you have new data available in so called "chunks" (parts). You start a chunked-upload by calling "UploadObjectChunkedAsync()":
+```cs
+var chunkedUploadOperation = await objectService.UploadObjectChunkedAsync(bucket, "awesome.txt", new UploadOptions(), new CustomMetadata());
+```
+
+The ChunkedUploadOperation-object now provides you the methods "WriteBytes()" and "Commit()". Simply add bytes to the upload using the first one and finish the upload using the latter.
 ## Multipart uploading
+A multipart upload is an upload, where a larger file is split into smaller pieces, where every piece itself can be finished on it's own. If a piece failes, it can be resumed without uploading all of the other parts again.
+## Upload queue
+# Setting Metadata on objects
 # Listing objects
 # Downloading objects
 # Deleting objects
