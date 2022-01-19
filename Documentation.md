@@ -261,3 +261,5 @@ await _objectService.MoveObjectAsync(oldBucket, "oldfile.txt", newBucket, "newfi
 ```
 # Sharing access
 # Sample applications / Where-used
+# Still missing info
+If the documentation is wrong or you still did not find what you need, please let me know! Either [start a discussion](https://github.com/TopperDEL/uplink.net/discussions) or [create an issue](https://github.com/TopperDEL/uplink.net/issues/new/choose).
