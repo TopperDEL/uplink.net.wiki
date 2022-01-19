@@ -15,6 +15,21 @@ An object is any kind of binary data with arbitrary sizes, that you can upload a
 ## Key
 An [object](https://github.com/TopperDEL/uplink.net/wiki/Documentation#object) is uniquely defined by a key. A key can be seen as a filepath with a folder-like structure, e.g. "World/Europe/France/Paris". Every object needs a key. You can query a bucket to list all keys with a specific prefix - e.g. "World/Europe/France" would list all cities in France.
 # Getting access
+For all operations on the Storj DCS network you need an "access". This can either be a serialized access grant, that contains all info. Or it could be a combination of satellite-address, API-key and secret.
+
+In most cases you will have an access grant, that you [have generated yourself](https://docs.storj.io/dcs/getting-started/quickstart-uplink-cli/uploading-your-first-object/create-first-access-grant). In this case generate an access like this:
+```cs
+var access = new Access("YOUR_ACCESS_GRANT");
+```
+
+If you are using an API-key you can generate the access like this:
+```cs
+var access = new Access("SATELLITE_ADDRESS:PORT", "APIKEY", "SECRET");
+```
+Be careful: using this to create an access takes a bit more time as the system has to calculate some internal keys again, which takes a little more time. A serialized access grant contains that information already.
+
+In both cases you can provide an optional "Config"-object. A config option contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
+
 # Creating buckets
 # Listing buckets
 # Deleting buckets
