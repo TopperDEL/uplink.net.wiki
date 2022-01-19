@@ -21,42 +21,42 @@ The following namespaces contain relevant classes:
 * uplink.NET.Interfaces: contains all interfaces (helpful for testing and mocking interactions with uplink.NET)
 * uplink.SWIG: contains auto-generated objects, that you should not need - so simply ignore that one :)
 # Getting access
-For all operations on the Storj DCS network you need an "access". This can either be a serialized access grant, that contains all info. Or it could be a combination of satellite-address, API-key and secret.
+For all operations on the Storj DCS network you need an ``Access``. This can either be a serialized access grant, that contains all info. Or it could be a combination of satellite-address, API-key and secret.
 
-In most cases you will have an access grant, that you [have generated yourself](https://docs.storj.io/dcs/getting-started/quickstart-uplink-cli/uploading-your-first-object/create-first-access-grant). In this case generate an access like this:
+In most cases you will have an access grant, that you [have generated yourself](https://docs.storj.io/dcs/getting-started/quickstart-uplink-cli/uploading-your-first-object/create-first-access-grant). In this case generate an ``Access`` like this:
 ```cs
 var access = new Access("YOUR_ACCESS_GRANT");
 ```
 
-If you are using an API-key you can generate the access like this:
+If you are using an API-key you can generate the ``Access`` like this:
 ```cs
 var access = new Access("SATELLITE_ADDRESS:PORT", "APIKEY", "SECRET");
 ```
 Be careful: using this to create an access takes a bit more time as the system has to calculate some internal keys again, which takes a little more time. A serialized access grant contains that information already.
 
-In both cases you can provide an optional "Config"-object. A config option contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
+In both cases you can provide an optional ``Config``-object. A config object contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
 
 If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing login and logout.
 
 # BucketService, ObjectService and MultipartUploadService
-To make use of your access you need instances of a BucketService and an ObjectService. Both can be found in the uplink.NET.Services-namespace. Simply create an instance by providing your previously generated access-object:
+To make use of your ``Access`` you need instances of a ``BucketService`` and an ``ObjectService``. Both can be found in the uplink.NET.Services-namespace. Simply create an instance by providing your previously generated ``Access``:
 ```cs
 var bucketService = new BucketService(access);
 var objectService = new ObjectService(access);
 ```
 
-To upload larger files in the background you can use the MultipartUploadService:
+To upload larger files in the background you can use the ``MultipartUploadService``:
 ```cs
 var multipartUploadService = new MultipartUploadService(access);
 ```
 For details see [multipart-uploading](https://github.com/TopperDEL/uplink.net/wiki/Documentation#multipart-uploading) and [upload-queue](https://github.com/TopperDEL/uplink.net/wiki/Documentation#upload-queue) for a more convenient way.
 # Creating buckets
-You can create a bucket simply by calling CreateBucket() on the BucketService:
+You can create a bucket simply by calling ``CreateBucket()`` on the ``BucketService``:
 ```cs
 await bucketService.CreateBucketAsync("mybucket");
 ```
 
-If the bucket might or might not exist, you could either check its existance by calling "GetBucket()" before - or you could make use of "EnsureBucket()":
+If the bucket might or might not exist, you could either check its existance by calling ``GetBucket()`` before - or you could make use of ``EnsureBucket()``:
 ```cs
 await bucketService.EnsureBucketAsync("mybucket");
 ```
@@ -71,30 +71,30 @@ foreach (var bucket in buckets.Items)
 }
 ```
 
-By utilising the ListBucketsOptions you could start listing at a specific "cursor".
+By utilising the ``ListBucketsOptions`` you could start listing at a specific ``Cursor``.
 # Deleting buckets
 To delete a bucket simply call "DeleteBucket()":
 ```cs
 var buckets = await bucketService.DeleteBucketAsync("mybucket");
 ```
 
-That only works for empty buckets! Either remove all existing objects before removing the bucket or call "DeleteBucketWithObjectsAsync()":
+That only works for empty buckets! Either remove all existing objects before removing the bucket or call ``DeleteBucketWithObjectsAsync()``:
 ```cs
 var buckets = await bucketService.DeleteBucketWithObjectsAsync("mybucket");
 ```
 # Uploading objects
-Uploading an object can be done in multiple ways. You can upload the data from a byte[] and from a stream. The upload can happen in the "foreground" and in "background". You can even upload object data in chunks using multipart upload.
+Uploading an object can be done in multiple ways. You can upload the data from a byte[] and from a stream. The upload can happen in the "foreground" and in "background". You can even upload object data in chunks using multipart upload and you can let the ``UploadQueueService`` take care of your uploads completely.
 ## Uploading a byte[] in foreground
-Simply call "UploadObjectAsync()" on the ObjectService. It will return an UploadOperation-object giving you information about the status. Be careful with the "immediateStart"-parameter - you need to set it to false to be able to wait for upload-completion easily:
+Simply call ``UploadObjectAsync()`` on the ``ObjectService``. It will return an ``UploadOperation`` giving you information about the status. Be careful with the "immediateStart"-parameter - you need to set it to false to be able to wait for upload-completion easily:
 ```cs
 byte[] bytesToUpload = Encoding.UTF8.GetBytes("Storj is awesome!");
 var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), bytesToUpload, false);
 await uploadOperation.StartUploadAsync(); //Wait until the upload finished
 ```
 
-The byte[] provided is internally wrapped with a MemoryStream, so pay attention to large byte[] and consider providing the data as stream (e.g. if you read a file, provide the stream to the file instead of reading the file into a byte[]).
+The byte[] provided is internally wrapped with a ``MemoryStream``, so pay attention to large byte[] and consider providing the data as a stream (e.g. if you read a file, provide the stream to the file instead of reading the file into a byte[]).
 ## Uploading a stream in foreground
-This works exactly like uploading a byte[] - simply provide the stream to "UploadObjectAsync()":
+This works exactly like uploading a byte[] - simply provide the stream to ``UploadObjectAsync()``:
 ```cs
 var stream = ...; //Get your stream
 var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), stream, false);
@@ -102,35 +102,35 @@ await uploadOperation.StartUploadAsync(); //Wait until the upload finished
 ```
 Be careful not to dispose the stream before the upload finished!
 ## Uploading objects in the background
-The simplest way would be to set "immediateStart" on "UploadObjectAsync()" to "true":
+The simplest way would be to set "immediateStart" on ``UploadObjectAsync()`` to "true":
 ```cs
 var stream = ...; //Get your stream
 var uploadOperation = await objectService.UploadObjectAsync(bucket, "awesome.txt", new UploadOptions(), stream, true);
 ```
-Now the upload started immediately and might or might not have been finished already. You can use the returned "UploadOperation" to gather information about the upload:
-* BytesSent: provides the bytes already uploaded
-* TotalBytes: provides the amount of bytes in total to be uploaded
-* Completed: is true, if the upload completed
-* Failed: is true, if the upload failed
-* Cancelled: is true, if the upload got cancelled by "Cancel()"
-* Running: is true, if the upload has not been completed, failed or cancelled and is therefore still ongoing
-* ErrorMessage: contains information about the error happened if "Failed" is true
-* PercentageCompleted: Give a percentage-value based on SentBytes and TotalBytes
-* UploadOperationProgressChanged: the event gets fired whenever a state-change happened during upload
-* UploadOperationEnded: the event gets fired when the UploadOperation Completed, Failed or got cancelled
+Now the upload started immediately and might or might not have been finished already. You can use the returned ``UploadOperation`` to gather information about the upload:
+* ``BytesSent``: provides the bytes already uploaded
+* ``TotalBytes``: provides the amount of bytes in total to be uploaded
+* ``Completed``: is true, if the upload completed
+* ``Failed``: is true, if the upload failed
+* ``Cancelled``: is true, if the upload got cancelled by "Cancel()"
+* ``Running``: is true, if the upload has not been completed, failed or cancelled and is therefore still ongoing
+* ``ErrorMessage``: contains information about the error happened if "Failed" is true
+* ``PercentageCompleted``: Give a percentage-value based on SentBytes and TotalBytes
+* ``UploadOperationProgressChanged``: the event gets fired whenever a state-change happened during upload
+* ``UploadOperationEnded``: the event gets fired when the UploadOperation Completed, Failed or got cancelled
 
 If you want to upload larger files in a secured way completely in the background with automatic resumes then take a look at "Multipart uploading".
 ## Uploading objects in chunks
-If the data you want to upload arrive step-by-step, you can upload them whenever you have new data available in so called "chunks" (parts). You start a chunked-upload by calling "UploadObjectChunkedAsync()":
+If the data you want to upload arrive step-by-step, you can upload them whenever you have new data available in so called "chunks" (parts). You start a chunked-upload by calling ``UploadObjectChunkedAsync()``:
 ```cs
 var chunkedUploadOperation = await objectService.UploadObjectChunkedAsync(bucket, "awesome.txt", new UploadOptions(), new CustomMetadata());
 ```
 
-The ChunkedUploadOperation-object now provides you the methods "WriteBytes()" and "Commit()". Simply add bytes to the upload using the first one and finish the upload using the latter.
+The ``ChunkedUploadOperation`` now provides you the methods ``WriteBytes()`` and ``Commit()``. Simply add bytes to the upload using the first one and finish the upload using the latter.
 ## Multipart uploading
 A multipart upload is an upload, where a larger file is split into smaller pieces, where every piece itself can be finished on it's own. If a piece failes, it can be resumed without uploading all of the other parts again.
 
-For a multipart upload you need the MultipartUploadService, begin an upload ("BeginUploadAsync()", add parts ("UploadPartAsync()") and commit ("CommitUploadAsync()") or abort ("AbortUploadAsync()") the upload.
+For a multipart upload you need the ``MultipartUploadService``, begin an upload (``BeginUploadAsync()``), add parts (``UploadPartAsync()``) and commit (``CommitUploadAsync()``) or abort (``AbortUploadAsync()``) the upload.
 ```cs
 var multipart = await multipartUploadService.BeginUploadAsync(bucketname, objectKey, new UploadOptions());
 var partResult1 = await multipartUploadService.UploadPartAsync(bucketname, objectKey, multipart.UploadId, 1, bytesToUpload);
@@ -140,11 +140,11 @@ var uploadResult = await multipartUploadService.CommitUploadAsync(bucketname, ob
 ```
 
 ## Upload queue
-If you want to "fire and forget" uploads you may take advantage of the "UploadQueueService". With that service you can upload files in a robust way and be asured that they will be uploaded even if the app (like on mobile devices) has bad connectivity or gets opened and closed on the users behalf.
+If you want to "fire and forget" uploads you may take advantage of the ``UploadQueueService``. With that service you can upload files in a robust way and be asured that they will be uploaded even if the app (like on mobile devices) has bad connectivity or gets opened and closed on the users behalf.
 
-Simply initialise the UploadQueueService as a singleton and use the same instance of it throughout the whole application.
+Simply initialise the ``UploadQueueService`` as a singleton and use the same instance of it throughout the whole application.
 
-Then simply call "AddObjectToQeueAsync()":
+Then simply call ``AddObjectToQeueAsync()``:
 ```cs
 var uploadQueueService = new UploadQueueService();
 await uploadQueueService.AddObjectToUploadQueueAsync("mybucket", "myqueuefile.txt", access.Serialize(), bytesToUpload, "File description");
@@ -152,20 +152,20 @@ await uploadQueueService.AddObjectToUploadQueueAsync("mybucket", "myqueuefile.tx
 You need to provide the bucket-name, the object-key, the serialized access, the bytes to upload (either as stream or as byte[]) and an identifier.
 Your object then gets uploaded into an SQLite-Database in the application-data folder of your application. As your access-object might not be available anymore when the upload really gets performed, you have to provide your access as a serialized access grant. The identifier is solely for you own purpose to identify the object you've uploaded in case of an error or if you list the queued uploads.
 
-After adding an object to the queue, the queue immediately starts processing and tries to upload all undone tasks. In order to always start the upload whenever your app is running, you may simply call "ProcessQueueInBackground()":
+After adding an object to the queue, the queue immediately starts processing and tries to upload all undone tasks. In order to always start the upload whenever your app is running, you may simply call ``ProcessQueueInBackground()``:
 ```cs
 await uploadQueueService.ProcessQueueInBackground();
 ```
-If - for whatever reason - you do not want to process the queue for the moment, you can stop it by calling "StopQueueInBackground()":
+If - for whatever reason - you do not want to process the queue for the moment, you can stop it by calling ``StopQueueInBackground()``:
 ```cs
 await uploadQueueService.StopQueueInBackground();
 ```
 
-You can call "ProcessQueueInBackground()" multiple times - it only starts a new background thread if there is currently no one processing the uploads in background.
+You can call ``ProcessQueueInBackground()`` multiple times - it only starts a new background thread if there is currently no one processing the uploads in background.
 
-If you want to cancel a single queued upload simply call "CancelUploadAsync()" providing the key of the object. If an upload failed you can retry it by calling "RetryAsync()". You can get a list of undone Uploads by calling "GetAwaitingUploadsAsync()" and get info about the number of open uploads by calling "GetOpenUploadCountAsync()".
+If you want to cancel a single queued upload simply call ``CancelUploadAsync()`` providing the key of the object. If an upload failed you can retry it by calling ``RetryAsync()``. You can get a list of undone Uploads by calling ``GetAwaitingUploadsAsync()`` and get info about the number of open uploads by calling ``GetOpenUploadCountAsync()``.
 
-If you want to monitor what happens in the background, you can do so my adding an event handler to UploadQueueChangedEvent.
+If you want to monitor what happens in the background, you can do so my adding an event handler to ``UploadQueueChangedEvent``.
 
 If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing uploads in the background.
 
@@ -174,9 +174,9 @@ Bear in mind that your serialized access grant is saved on disk in the SQLite-Da
 All objects on Storj DCS have some so called system-metadata. It contains the creation-date, the expires-date and the content length.
 On all normal upload operations you can additionally add custom metadata to your object.
 
-Both - system and custom metadata - get downloaded if you get an object. For listing you can decide whether or not you need on or the other or both. This has implications on the performance of your listings. The default listing operation skips providing both metadata-types.
+Both - system and custom metadata - get downloaded if you get an object. For listing you can decide whether or not you need one or the other or both. This has implications on the performance of your listings. The default listing operation skips providing both metadata-types.
 
-To add metadata to an object simply create a CustomMetadata object and add a CustomMetadataEntry to its Entries-collection:
+To add metadata to an object simply create a ``CustomMetadata`` object and add a ``CustomMetadataEntry`` to its Entries-collection:
 ```cs
 CustomMetadata customMetadata = new CustomMetadata();
 customMetadata.Entries.Add(new CustomMetadataEntry { Key = "my-key 1", Value = "my-value 1" });
