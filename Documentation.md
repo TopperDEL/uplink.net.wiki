@@ -53,7 +53,27 @@ If the bucket might or might not exist, you could either check its existance by 
 await bucketService.EnsureBucketAsync("mybucket");
 ```
 # Listing buckets
+You can list all buckets, that your access grants you permission to, by calling:
+```cs
+ListBucketsOptions listOptions = new ListBucketsOptions();
+var buckets = await bucketService.ListBucketsAsync(listOptions);
+foreach (var bucket in buckets.Items)
+{
+     //work with the bucket
+}
+```
+
+By utilising the ListBucketsOptions you could start listing at a specific "cursor".
 # Deleting buckets
+To delete a bucket simply call "DeleteBucket()":
+```cs
+var buckets = await bucketService.DeleteBucketAsync("mybucket");
+```
+
+That only works for empty buckets! Either remove all existing objects before removing the bucket or call "DeleteBucketWithObjectsAsync()":
+```cs
+var buckets = await bucketService.DeleteBucketWithObjectsAsync("mybucket");
+```
 # Uploading objects
 # Uploading objects in the background
 # Listing objects
