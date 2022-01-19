@@ -70,3 +70,6 @@ downloadOperation.DownloadOperationProgressChanged += //optional: add event hand
 await downloadOperation.StartDownloadAsync();
 var downloadedContent = Encoding.UTF8.GetString(downloadOperation.DownloadedBytes); //=> "Storj is awesome!"
 ```
+
+# Further information
+Find more detailled instructions in the "[Documentation](https://github.com/TopperDEL/uplink.net/wiki/Documentation)"-section on the right.
