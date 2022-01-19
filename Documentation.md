@@ -170,7 +170,22 @@ If you want to monitor what happens in the background, you can do so my adding a
 If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing uploads in the background.
 
 Bear in mind that your serialized access grant is saved on disk in the SQLite-Database file. If you need to keep this absolutely secure consider to not use the upload queue.
-# Setting Metadata on objects
+# Metadata on objects
+All objects on Storj DCS have some so called system-metadata. It contains the creation-date, the expires-date and the content length.
+On all normal upload operations you can additionally add custom metadata to your object.
+
+Both - system and custom metadata - get downloaded if you get an object. For listing you can decide whether or not you need on or the other or both. This has implications on the performance of your listings. The default listing operation skips providing both metadata-types.
+
+To add metadata to an object simply create a CustomMetadata object and add a CustomMetadataEntry to its Entries-collection:
+```cs
+CustomMetadata customMetadata = new CustomMetadata();
+customMetadata.Entries.Add(new CustomMetadataEntry { Key = "my-key 1", Value = "my-value 1" });
+customMetadata.Entries.Add(new CustomMetadataEntry { Key = "my-key 2", Value = "my-value 2" });
+```
+Then provide it when you start an upload:
+```cs
+var uploadOperation = await objectService.UploadObjectAsync(bucket, "myfile1.txt", new UploadOptions(), bytesToUpload, customMetadata, false);
+```
 # Listing objects
 # Downloading objects
 # Deleting objects
