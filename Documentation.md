@@ -127,6 +127,16 @@ var chunkedUploadOperation = await objectService.UploadObjectChunkedAsync(bucket
 The ChunkedUploadOperation-object now provides you the methods "WriteBytes()" and "Commit()". Simply add bytes to the upload using the first one and finish the upload using the latter.
 ## Multipart uploading
 A multipart upload is an upload, where a larger file is split into smaller pieces, where every piece itself can be finished on it's own. If a piece failes, it can be resumed without uploading all of the other parts again.
+
+For a multipart upload you need the MultipartUploadService, begin an upload ("BeginUploadAsync()", add parts ("UploadPartAsync()") and commit ("CommitUploadAsync()") or abort ("AbortUploadAsync()") the upload.
+```cs
+var multipart = await multipartUploadService.BeginUploadAsync(bucketname, objectKey, new UploadOptions());
+var partResult1 = await multipartUploadService.UploadPartAsync(bucketname, objectKey, multipart.UploadId, 1, bytesToUpload);
+var partResult2 = await multipartUploadService.UploadPartAsync(bucketname, objectKey, multipart.UploadId, 2, bytesToUpload);
+... //all other parts
+var uploadResult = await multipartUploadService.CommitUploadAsync(bucketname, objectKey, multipart.UploadId, new CommitUploadOptions());
+```
+
 ## Upload queue
 # Setting Metadata on objects
 # Listing objects
