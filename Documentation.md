@@ -14,6 +14,12 @@ A bucket needs to have a name that is S3-compliant. The following rules apply:
 An object is any kind of binary data with arbitrary sizes, that you can upload and download using a unique [key](https://github.com/TopperDEL/uplink.net/wiki/Documentation#key). As the Storj DCS-network uses segmend-sizes of 64MB, it is best to have objects with that size (or multiples of it). But you can always upload any amount of data. Be aware, though, that there is an object-based accounting in place - so reducing the overall amount of objects in your application-design is recommended.
 ## Key
 An [object](https://github.com/TopperDEL/uplink.net/wiki/Documentation#object) is uniquely defined by a key. A key can be seen as a filepath with a folder-like structure, e.g. "World/Europe/France/Paris". Every object needs a key. You can query a bucket to list all keys with a specific prefix - e.g. "World/Europe/France" would list all cities in France.
+# Namespace-structure
+The following namespaces contain relevant classes:
+* uplink.NET.Models: contains all models
+* uplink.NET.Services: contains all service classes
+* uplink.NET.Interfaces: contains all interfaces (helpful for testing and mocking interactions with uplink.NET)
+* uplink.SWIG: contains auto-generated objects, that you should not need - so simply ignore that one :)
 # Getting access
 For all operations on the Storj DCS network you need an "access". This can either be a serialized access grant, that contains all info. Or it could be a combination of satellite-address, API-key and secret.
 
@@ -30,7 +36,22 @@ Be careful: using this to create an access takes a bit more time as the system h
 
 In both cases you can provide an optional "Config"-object. A config option contains properties to set the temp-directory, a timeout value and a UserAgent. The latter can be used to give attribution to Open-Source-Software. More info can be found [here](https://www.storj.io/partners).
 
+# BucketService and ObjectService
+To make use of your access you need instances of a BucketService and an ObjectService. Both can be found in the uplink.NET.Services-namespace. Simply create an instance by providing your previously generated access-object:
+```cs
+var bucketService = new BucketService(access);
+var objectService = new ObjectService(access);
+```
 # Creating buckets
+You can create a bucket simply by calling CreateBucket() on the BucketService:
+```cs
+await bucketService.CreateBucketAsync("mybucket");
+```
+
+If the bucket might or might not exist, you could either check its existance by calling "GetBucket()" before - or you could make use of "EnsureBucket()":
+```cs
+await bucketService.EnsureBucketAsync("mybucket");
+```
 # Listing buckets
 # Deleting buckets
 # Uploading objects
