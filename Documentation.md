@@ -163,7 +163,7 @@ You can call ``ProcessQueueInBackground()`` multiple times - it only starts a ne
 
 If you want to cancel a single queued upload simply call ``CancelUploadAsync()`` providing the key of the object. If an upload failed you can retry it by calling ``RetryAsync()``. You can get a list of undone Uploads by calling ``GetAwaitingUploadsAsync()`` and get info about the number of open uploads by calling ``GetOpenUploadCountAsync()``.
 
-If you want to monitor what happens in the background, you can do so my adding an event handler to ``UploadQueueChangedEvent``.
+If you want to monitor what happens in the background, you can do so by adding an event handler to ``UploadQueueChangedEvent``.
 
 If you are developing an Uno-Platform-application you may want to take a look at the [uplink.NET.UnoHelpers-repository](https://github.com/TopperDEL/uplink.NET.UnoHelpers). It provides some UI-building-blocks for managing uploads in the background.
 
