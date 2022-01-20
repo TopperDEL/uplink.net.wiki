@@ -14,12 +14,12 @@ Let's setup the basics:
 
 1. Install the [uplink.NET-Nuget](https://www.nuget.org/packages/uplink.NET/) into your project. It contains the C#-objects to interact with the library.
 2. Install the platform-specific nugets - those add the specific binaries to your application:
-   * on Windows install the [uplink.NET.Win-nuget](https://www.nuget.org/packages/uplink.NET.Win/)
-   * on Linux install the [uplink.NET.Linux-nuget](https://www.nuget.org/packages/uplink.NET.Linux/)
-   * on MacOs install the [uplink.NET.Mac-nuget](https://www.nuget.org/packages/uplink.NET.Mac/)
-   * on iOs install the [uplink.NET.iOs-nuget](https://www.nuget.org/packages/uplink.NET.iOS/)
-   * on Android install the [uplink.NET.Droid-nuget](https://www.nuget.org/packages/uplink.NET.Droid/)
-   * on Hololens 2 (ARM64) you need to wait a bit - it is currently in the works
+   * on **Windows** install the [uplink.NET.Win-nuget](https://www.nuget.org/packages/uplink.NET.Win/)
+   * on **Linux** install the [uplink.NET.Linux-nuget](https://www.nuget.org/packages/uplink.NET.Linux/)
+   * on **MacOs** install the [uplink.NET.Mac-nuget](https://www.nuget.org/packages/uplink.NET.Mac/)
+   * on **iOs** install the [uplink.NET.iOs-nuget](https://www.nuget.org/packages/uplink.NET.iOS/)
+   * on **Android** install the [uplink.NET.Droid-nuget](https://www.nuget.org/packages/uplink.NET.Droid/)
+   * on **Hololens 2 (ARM64)** you need to wait a bit - it is currently in the works
    * on Xamarin- and Uno-projects simply install the uplink.NET-nuget to the projects where you interact with the library and add the platform-specific nugets to the "head"-projects.
 3. Do some initialization:
    * on iOs call the following method before your first interaction with the library: `uplink.NET.Models.Access.Init_iOs(Foundation.NSBundle.MainBundle.BundlePath);`
