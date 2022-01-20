@@ -244,7 +244,7 @@ If you want to process an object as a stream you may take advantage of a ``Downl
 var myObject = await objectService.GetObjectAsync(bucket, "myfile.txt");
 var stream = new DownloadStream(bucket, (int)myObject.SystemMetadata.ContentLength, "myfile.txt");
 ```
-Now you can use the stream like you would use any other stream. You can even seed any bytes at any location within the stream. Already downloaded byte-ranges get buffered within the stream and therefore don't get downloaded again.
+Now you can use the stream like you would use any other stream. You can even seek any bytes at any location within the stream. Already downloaded byte-ranges get buffered within the stream and therefore don't get downloaded again.
 
 Dispose the stream after use to free up unmanaged resources!
 # Deleting objects
