@@ -206,7 +206,7 @@ This would list all objects that share the same prefix but don't get deeper. In 
 If you want to select all sub-elements, too, then set "Recursive" to "true":
 ```cs
 var listObjectsOptions = new ListObjectsOptions();
-listObjectsOptions.Prefix = "World/Europe/France";
+listObjectsOptions.Prefix = "World/Europe/France/";
 listObjectsOptions.Recursive = true;
 var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
 ```
