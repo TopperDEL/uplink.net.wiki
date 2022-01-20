@@ -218,7 +218,7 @@ This would list the following objects (marked with a (*)):
 The resulting ``objectList`` only provides system and/or custom metadata, if you've set the corresponding options-flag:
 ```cs
 var listObjectsOptions = new ListObjectsOptions();
-listObjectsOptions.Prefix = "World/Europe/France";
+listObjectsOptions.Prefix = "World/Europe/France/";
 listObjectsOptions.System = true; //Load system metadata
 listObjectsOptions.Custom = true; //Load custom metadata
 var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
