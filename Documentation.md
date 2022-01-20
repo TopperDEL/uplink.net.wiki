@@ -11,7 +11,7 @@ A bucket needs to have a name that is S3-compliant. The following rules apply:
 ## Object
 An object is any kind of binary data with arbitrary sizes, that you can upload and download using a unique [key](https://github.com/TopperDEL/uplink.net/wiki/Documentation#key). As the Storj DCS-network uses segmend-sizes of 64MB, it is best to have objects with that size (or multiples of it). But you can always upload any amount of data. Be aware, though, that there is an object-based accounting in place - so reducing the overall amount of objects in your application-design is recommended.
 ## Key
-An [object](https://github.com/TopperDEL/uplink.net/wiki/Documentation#object) is uniquely defined by a key. A key can be seen as a filepath with a folder-like structure, e.g. "World/Europe/France/Paris". Every object needs a key. You can query a bucket to list all keys with a specific prefix - e.g. "World/Europe/France" would list all cities in France.
+An [object](https://github.com/TopperDEL/uplink.net/wiki/Documentation#object) is uniquely defined by a key. A key can be seen as a filepath with a folder-like structure, e.g. "World/Europe/France/Paris". Every object needs a key. You can query a bucket to list all keys with a specific prefix - e.g. "World/Europe/France/" would list all cities in France.
 # Namespace-structure
 The following namespaces contain relevant classes:
 * uplink.NET.Models: contains all models
@@ -195,7 +195,7 @@ var objectList = await objectService.ListObjectsAsync(bucket, new ListObjectsOpt
 But in most cases you want to restrict the listing to a specific prefix like this:
 ```cs
 var listObjectsOptions = new ListObjectsOptions();
-listObjectsOptions.Prefix = "World/Europe/France";
+listObjectsOptions.Prefix = "World/Europe/France/";
 var objectList = await objectService.ListObjectsAsync(bucket, listObjectsOptions);
 ```
 This would list all objects that share the same prefix but don't get deeper. In the following list only the entries with (*) would be selected:
