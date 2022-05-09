@@ -299,6 +299,11 @@ This will register your access on the satellite and provide you with an URL to t
 * isPublic: Defines whether the objects can be read using only the AccessKeyId.
 
 _This functionality is still work-in-progress and might change slightly in the future._
+# Revoking access
+To revoke an access call:
+```cs
+await access.RevokeAsync();
+```
 # Sample applications / Where-used
 The following not-complete list might help you developing applications using uplink.NET. If you want to see your application listed, too, please get in contact.
 * [Duplicati](https://www.duplicati.com/): a widely-used backup utility for Windows, Linux and MacOs. You can create backup tasks with quite complex filters that automatically run however you like. The code is open-source and the uplink.NET-integration can be found [here](https://github.com/duplicati/duplicati/blob/184dfeae7860cd34019baf3d3ca635bf6b79dfbe/Duplicati/Library/Backend/Storj/StorjBackend.cs). A documentation on how to use Duplicati together with Storj DCS can be found [here](https://docs.storj.io/dcs/how-tos/backup-with-duplicati)
