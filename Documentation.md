@@ -186,6 +186,12 @@ var uploadOperation = await objectService.UploadObjectAsync(bucket, "myfile1.txt
 ```
 
 The keys and values for custom metadata are expected to be valid UTF-8.
+
+You may also update the metadata after an object is uploaded by doing the following:
+```cs
+await objectService.UpdateObjectMetadataAsync(bucket, "myfile1.txt", customMetadata);
+```
+The CustomMetadata gets overridden completely by the provided value.
 # Listing objects
 Listing objects is as simple as this:
 ```cs
